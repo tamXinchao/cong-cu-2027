@@ -10,7 +10,7 @@ li[data-k=ok] b::after{content:" – được";color:var(--ok)}li[data-k=loi] b:
 a,button{color:inherit}button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer}
 </style><script src="../cau-hinh.js"></script></head><body><main>
 <h1>Kiểm tra kết nối</h1><p>Trang này thử từng phần và nói phần nào cần sửa.</p>
-<ol id="l"></ol><button type="button" id="b">Thử lại</button> &nbsp; <a href="../ke-hoach-nam/">Mở Kế hoạch năm 2027</a>
+<ol id="l"></ol><button type="button" id="b">Thử lại</button> &nbsp; <a href="../ke-hoach-nam/index.html">Mở Kế hoạch năm 2027</a>
 <script>
 const H=window.CAU_HINH||{},goc=(String(H.SUPABASE_URL||'').trim().match(/^https?:\/\/[^\/\s]+/)||[''])[0],khoa=String(H.SUPABASE_KEY||'').trim(),sheet=String(H.SHEET_URL||'').trim();
 const L=document.getElementById('l'),lay=(u,o)=>fetch(u,{...o,signal:AbortSignal.timeout(40000)});
@@ -20,7 +20,7 @@ async function chay(){L.textContent='';const a=buoc('1. Tệp cau-hinh.js'),b=bu
  if(sai)return a('loi',sai);a('ok');
  b('cho');let st;try{const r=await lay(goc+'/auth/v1/settings',{headers:{apikey:khoa}});if(!r.ok)throw r.status;st=await r.json();b('ok');c(st.disable_signup?'ok':'loi',st.disable_signup?'':'Vào Supabase, mục Authentication > Sign In / Providers, tắt "Allow new users to sign up". Người lạ đăng ký được cũng không đọc được dữ liệu của bạn, nhưng nên tắt.')}
  catch(x){b('loi',x===401||x===403?'Khóa publishable không đúng với project này.':'Không gọi được. Xem lại Project URL; nếu lâu ngày không dùng, vào Supabase bấm Resume project.')}
- d('cho');let g;try{g=await(await lay(sheet,{credentials:'omit'})).json();if(g.ten!=='kho-cong-cu')throw 0;g.da_dien===false?d('loi','Đã tới Apps Script nhưng 3 dòng đầu chưa điền đủ. Điền xong nhớ triển khai phiên bản mới.'):g.supabase!==goc?d('loi','Apps Script đang trỏ tới project Supabase khác: '+g.supabase):d('ok')}
+ d('cho');let g;try{g=await(await lay(sheet,{credentials:'omit'})).json();if(g.ten!=='kho-cong-cu')throw 0;g.da_dien===false?d('loi','Đã tới Apps Script nhưng 3 dòng đầu chưa điền đủ. Điền xong nhớ triển khai phiên bản mới.'):g.phien_ban<2?d('loi','Mã Apps Script là bản cũ, chưa có Vở học và Sổ món. Mở lại hướng dẫn, chép mã mới, dán đè rồi triển khai phiên bản mới.'):g.supabase!==goc?d('loi','Apps Script đang trỏ tới project Supabase khác: '+g.supabase):d('ok')}
  catch{return d('loi','Không gọi được. Khi triển khai, mục "Ai có quyền truy cập" phải chọn "Bất kỳ ai" (Anyone), không phải "Bất kỳ ai có Tài khoản Google".')}
  let p=null;try{p=JSON.parse(localStorage.ccweb_phien||'null')}catch{}
  if(!p||p.exp<Date.now())return e('bo','Mở Kế hoạch năm 2027, đăng nhập, rồi quay lại đây bấm Thử lại.');

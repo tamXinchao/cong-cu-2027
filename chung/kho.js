@@ -39,18 +39,22 @@ const tt=m=>{const e=document.getElementById('tktt');if(e&&e.textContent!==m)e.t
 async function chayHang(){if(chay)return;chay=true;let hong=0,hu=0;
  while(hang.length||canDoc){const lo=hang.slice(0,200),d=!lo.length;tt(d?docLuc?'Đang cập nhật…':'Đang đọc dữ liệu…':'Đang lưu…');
   try{if(d){canDoc=false;const j=await goi({viec:'doc'});docLuc=Date.now();if(!hang.length)phat(j.du_lieu);else canDoc=true}
-   else{await goi({viec:'ghi',dong:lo.map(({c,id,d})=>({c,id,d}))});hang.splice(0,lo.length);cho(o=>lo.forEach(x=>{if(o[x.k]?.n===x.n)delete o[x.k]}));lo.forEach(x=>x.ok())}hong=0}
+   else{await goi({viec:'ghi',dong:lo.map(({c,id,d})=>({c,id,d}))});hang.splice(0,lo.length);cho(o=>lo.forEach(x=>{if(o[x.k]?.n===x.n)delete o[x.k]}));lo.forEach(x=>{giu(x);x.ok()})}hong=0}
   catch(e){if(e.code!=='mang'&&(e.code!=='khac'||hong>=4)){ /* kho từ chối: tách từng dòng để dòng hỏng không kéo theo dòng khác */
-     if(d){hu=1;tt('Kho báo lỗi: '+e.message);break}
-     if(lo.length>1){for(const x of lo){try{await goi({viec:'ghi',dong:[{c:x.c,id:x.id,d:x.d}]});x.ok()}catch(y){if(y.code==='mang'){x.giu=1;continue}x.hu(y)}}const g=lo.filter(x=>x.giu);g.forEach(x=>delete x.giu);hang.splice(0,lo.length,...g);cho(o=>lo.forEach(x=>{if(!g.includes(x)&&o[x.k]?.n===x.n)delete o[x.k]}));continue}
+     if(d){hu=1;tt(/Không có công cụ này/.test(e.message)?'Mã Apps Script là bản cũ, chưa có công cụ này. Hãy cập nhật mã theo hướng dẫn.':'Kho báo lỗi: '+e.message);break}
+     if(lo.length>1){for(const x of lo){try{await goi({viec:'ghi',dong:[{c:x.c,id:x.id,d:x.d}]});giu(x);x.ok()}catch(y){if(y.code==='mang'){x.giu=1;continue}x.hu(y)}}const g=lo.filter(x=>x.giu);g.forEach(x=>delete x.giu);hang.splice(0,lo.length,...g);cho(o=>lo.forEach(x=>{if(!g.includes(x)&&o[x.k]?.n===x.n)delete o[x.k]}));continue}
      hang.splice(0,1);cho(o=>{if(o[lo[0].k]?.n===lo[0].n)delete o[lo[0].k]});lo[0].hu(e);continue}
    if(d)canDoc=true;tt(d?'Chưa nối được kho, đang thử lại…':'Chưa gửi được, sẽ tự gửi lại. Thay đổi vẫn được giữ trong máy.');
    await Promise.race([nghi(Math.min(30000,1500*2**hong++)),new Promise(r=>addEventListener('online',r,{once:true}))])}}
  chay=false;if(docLuc&&!hu)tt('Đã khớp với Google Sheet')}
+/* bản đọc gần nhất, cập nhật theo từng lần ghi, để phần nào đăng ký nghe muộn vẫn nhận đúng */
+const giu=x=>{if(!phat.du)return;const o=phat.du[x.c]??={};x.d===null?delete o[x.id]:o[x.id]=x.d};
 const phat=du=>{phat.du=du;nghe.forEach(l=>l())};
 let so=Date.now();
 const ghi=(p,d)=>new Promise((ok,hu)=>{const i=p.indexOf('/'),x={k:p,c:p.slice(0,i),id:p.slice(i+1),d,n:++so,ok,hu};cho(o=>o[p]={d,n:x.n});hang.push(x);clearTimeout(dem);dem=setTimeout(chayHang,40)});
-const db={doc:p=>({set:d=>ghi(p,d),delete:()=>ghi(p,null)}),collection:c=>({onSnapshot(f){const l=()=>phat.du&&f({docs:Object.entries(phat.du[c]||{}).map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}});nghe.push(l);l()}})};
+const db={doc:p=>({set:d=>ghi(p,d),delete:()=>ghi(p,null)}),collection:c=>tap(c,[])};
+const SO={'>=':(a,b)=>a>=b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'<':(a,b)=>a<b,'==':(a,b)=>a===b};
+function tap(c,loc){return{where:(f,o,v)=>{if(!SO[o])throw E('sai','where '+o);return tap(c,[...loc,[f,o,v]])},onSnapshot(f){const l=()=>phat.du&&f({docs:Object.entries(phat.du[c]||{}).filter(([,d])=>loc.every(([k,o,v])=>d[k]!=null&&SO[o](d[k],v))).map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}});nghe.push(l);l();return()=>{const i=nghe.indexOf(l);if(i>=0)nghe.splice(i,1)}}}}
 window.claude={use:async n=>{if(n!=='db')return null;await san;if(!phien())await moCua();NGUOI=phien().email;thanh();
  const cu=doc(CK())||{};for(const[k,o]of Object.entries(cu)){const i=k.indexOf('/');hang.push({k,c:k.slice(0,i),id:k.slice(i+1),d:o.d,n:o.n,ok(){},hu(){}})}
  canDoc=true;chayHang();return db}};
