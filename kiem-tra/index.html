@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Kiểm tra kết nối</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181d);--ink:light-dark(#16202b,#eaf0f6);--dim:light-dark(#55636f,#a9b7c4);--line:light-dark(#d8dfe6,#33404c);--ok:light-dark(#11663a,#7fdba6);--bad:light-dark(#b3201a,#ff9a8c)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:32px 20px 64px}h1{font-size:28px;line-height:1.2;margin:0 0 8px}p{margin:0}
+ol{list-style:none;padding:0;margin:24px 0}li{padding:14px 0;border-top:1px solid var(--line)}li b{display:block}li span{color:var(--dim);overflow-wrap:anywhere}
+li[data-k=ok] b::after{content:" – được";color:var(--ok)}li[data-k=loi] b::after{content:" – cần sửa";color:var(--bad)}li[data-k=cho] b::after{content:" – đang thử";color:var(--dim)}li[data-k=bo] b::after{content:" – chưa thử";color:var(--dim)}
+a,button{color:inherit}button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer}
+</style><script src="../cau-hinh.js"></script></head><body><main>
+<h1>Kiểm tra kết nối</h1><p>Trang này thử từng phần và nói phần nào cần sửa.</p>
+<ol id="l"></ol><button type="button" id="b">Thử lại</button> &nbsp; <a href="../ke-hoach-nam/">Mở Kế hoạch năm 2027</a>
+<script>
+const H=window.CAU_HINH||{},goc=(String(H.SUPABASE_URL||'').trim().match(/^https?:\/\/[^\/\s]+/)||[''])[0],khoa=String(H.SUPABASE_KEY||'').trim(),sheet=String(H.SHEET_URL||'').trim();
+const L=document.getElementById('l'),lay=(u,o)=>fetch(u,{...o,signal:AbortSignal.timeout(40000)});
+const buoc=ten=>{const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');b.textContent=ten;li.append(b,s);li.dataset.k='bo';L.append(li);return(k,t='')=>{li.dataset.k=k;s.textContent=t}};
+async function chay(){L.textContent='';const a=buoc('1. Tệp cau-hinh.js'),b=buoc('2. Supabase'),c=buoc('3. Đã chặn người lạ đăng ký'),d=buoc('4. Google Sheet'),e=buoc('5. Tài khoản của bạn đọc được Sheet');
+ const sai=!window.CAU_HINH?'Tệp bị lỗi cú pháp hoặc chưa tải lên. Dán lại nội dung mà trang hướng dẫn tạo ra.':!goc?'Chưa có Project URL của Supabase.':!khoa||/^DAN_/.test(khoa)?'Chưa có khóa publishable của Supabase.':/^sb_secret_/.test(khoa)?'NGUY HIỂM: đây là khóa bí mật (sb_secret). Vào Supabase xóa khóa này ngay, rồi dùng khóa sb_publishable.':!/\/exec$/.test(sheet)?'Địa chỉ Apps Script phải kết thúc bằng /exec.':'';
+ if(sai)return a('loi',sai);a('ok');
+ b('cho');let st;try{const r=await lay(goc+'/auth/v1/settings',{headers:{apikey:khoa}});if(!r.ok)throw r.status;st=await r.json();b('ok');c(st.disable_signup?'ok':'loi',st.disable_signup?'':'Vào Supabase, mục Authentication > Sign In / Providers, tắt "Allow new users to sign up". Người lạ đăng ký được cũng không đọc được dữ liệu của bạn, nhưng nên tắt.')}
+ catch(x){b('loi',x===401||x===403?'Khóa publishable không đúng với project này.':'Không gọi được. Xem lại Project URL; nếu lâu ngày không dùng, vào Supabase bấm Resume project.')}
+ d('cho');let g;try{g=await(await lay(sheet,{credentials:'omit'})).json();if(g.ten!=='kho-cong-cu')throw 0;g.da_dien===false?d('loi','Đã tới Apps Script nhưng 3 dòng đầu chưa điền đủ. Điền xong nhớ triển khai phiên bản mới.'):g.supabase!==goc?d('loi','Apps Script đang trỏ tới project Supabase khác: '+g.supabase):d('ok')}
+ catch{return d('loi','Không gọi được. Khi triển khai, mục "Ai có quyền truy cập" phải chọn "Bất kỳ ai" (Anyone), không phải "Bất kỳ ai có Tài khoản Google".')}
+ let p=null;try{p=JSON.parse(localStorage.ccweb_phien||'null')}catch{}
+ if(!p||p.exp<Date.now())return e('bo','Mở Kế hoạch năm 2027, đăng nhập, rồi quay lại đây bấm Thử lại.');
+ e('cho');try{const j=await(await lay(sheet,{method:'POST',credentials:'omit',body:JSON.stringify({viec:'toi',token:p.access})})).json();j.ok?e('ok','Đang dùng '+j.email):e('loi',j.loi==='khong_duoc_phep'?'Email này chưa có trong dòng EMAIL_DUOC_DUNG của Apps Script.':j.tin)}catch{e('loi','Apps Script không trả lời.')}}
+document.getElementById('b').onclick=chay;chay();
+</script></main></body></html>
