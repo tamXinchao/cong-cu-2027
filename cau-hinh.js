@@ -1,7 +1,6 @@
-/* Ba địa chỉ này không phải mật khẩu, để công khai được.
-   KHÔNG dán vào đây: khóa "sb_secret_...", khóa "service_role", mật khẩu, hay email của bạn. */
+/* Ba địa chỉ này không phải mật khẩu, để công khai được. */
 window.CAU_HINH = {
-  SUPABASE_URL: 'DAN_PROJECT_URL',
-  SUPABASE_KEY: 'DAN_PUBLISHABLE_KEY',
-  SHEET_URL: 'DAN_DIA_CHI_EXEC'
+  SUPABASE_URL: 'https://qgscloaivulvsqohasac.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_AW4WBcM8KCLo4FmmmBWrMA_ZDa7WVD8',
+  SHEET_URL: 'https://script.google.com/macros/s/AKfycbwevsoH1jUOR-ULS80EaP1AssVt42TZmYsR4dH-vz7aw57VAYVFJ6d8Xe1RzTcUQOjMXA/exec'
 };
